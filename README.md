@@ -18,6 +18,17 @@ Most design tooling for AI targets raw HTML/CSS or graphics. This is a true **UI
 
 ---
 
+## What's new in v1.2
+
+46 fixes learned from real builds - 6 Opus 5.5 test dashboards and a full 29-page logistics website with a customer portal.
+
+- **Brand imagery** (`references/brand-imagery.md`) - AI never draws the logo; blank panels + live vector logo overlay; placement rules; light/dark photo pairs; image ratio and compression
+- **QA gate** (`references/qa-gate.md`) - render matrix at 1920 / 1440 / 1024 / 768 / 430 in both themes, retina check, text scan for undefined/NaN, scripted interaction tests
+- **Review vs production states** - state switchers only in review builds; public pages trigger states from real input
+- **Wide marketing layouts** - full-bleed photo scenes with glass cards, no empty half-screens, 1920 scaling
+- **Build hygiene checklist** - 20+ HTML rules for grids, drawers, scroll tables, mobile inputs, class collisions, data validation
+- **Originality check** - references guide patterns, never layouts
+
 ## What makes it different
 
 - **11 design styles** — Minimal, Material 3, Bento, Glassmorphism, Liquid Glass, Spatial, Aurora, Neo-Brutalism, and more — genuinely distinct, not recolored variants

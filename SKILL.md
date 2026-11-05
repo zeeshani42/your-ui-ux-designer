@@ -4,10 +4,10 @@ description: Universal UI/UX skill for generating production-grade screens, comp
 license: MIT
 metadata:
   display-name: UI/UX Designer
-  version: 1.0.0
+  version: 1.2.0
   author: zeeshani42
   tags: ux, ui, design, enterprise, figma, html, dashboard, mobile, landing-page
-  release-notes: 1.0.0 (2026-06-30) - First public release. 11 styles, dual-nav, 4 output formats, Opus/Sonnet routing, progressive disclosure architecture.
+  release-notes: 1.2.0 (2026-11-06) - 46 fixes from real builds (6 Opus 5.5 test dashboards + a 29-page logistics website and customer portal). New brand-imagery and QA-gate references, review vs production states, wide-screen marketing rules, build-hygiene checklist. 1.0.0 (2026-06-30) - First public release.
 ---
 
 # UI/UX Designer
@@ -43,6 +43,8 @@ Load these conditionally — only when the task requires it:
 | `references/patterns.md` | Building navigation, tables, dropdowns, or complex components |
 | `references/mobile.md` | Output target is mobile or screen type is mobile |
 | `references/figma.md` | Output target is Figma |
+| `references/brand-imagery.md` | The output uses AI-generated photos, a brand logo on vehicles/products/photos, or light + dark photo pairs |
+| `references/qa-gate.md` | Output is HTML (any size) or a multi-page site - run it before every delivery |
 
 ---
 
@@ -82,6 +84,8 @@ Conditional — use only when the context fits:
 
 4. Which style? (pick number or name from list above)
 5. Dark mode? Yes / No / Both
+
+**Conflict check (after Step 3):** if the chosen mode or style fights the industry adapter (e.g. Healthcare + dark, Government + Neo-Brutalism), say so in one line, then compensate in the build (raise contrast, calm the palette) instead of silently ignoring it.
 
 Once the user selects a style — **commit fully**. Every decision must serve that style. No mixing unless the user asks.
 
@@ -132,7 +136,9 @@ TYPE SCALE (fixed modular scale — no arbitrary sizes):
 - Max 6 sizes total. Need a 7th? The hierarchy is broken — fix sizes, not by adding one.
 
 WEIGHT DISCIPLINE (fixes "everything bold"):
-- Hero display: up to 700. The ONLY place heavy weight is allowed.
+- Hero display: up to 700. The ONLY place heavy weight is allowed by default.
+- Brand override: if the user or brand direction asks for bold headings, section
+  headings may go to 700 — keep body 400 and labels 500. The user's call wins.
 - Everything else: 400 body / 500–600 headings. Never 800–900 below the hero.
 - Create hierarchy with SIZE, not weight. If two things look equally important,
   fix the size gap — do not bold one.
@@ -152,8 +158,29 @@ MOTION:
 
 DARK MODE: default consideration for tech / B2B landings, not an afterthought.
 
+ORIGINALITY (v1.2):
+- References are for patterns, never for layouts. If the hero or a section can be
+  matched 1:1 to a reference (same composition, same widget positions), redesign it.
+- Benchmark structure (sitemap, page types) from leaders; design and copy stay original.
+
+PHOTO SECTIONS — OPEN, WIDE LOOK (v1.2):
+- Prefer FULL-BLEED photo scenes with glass cards floating on the photo
+  (spec panel, live widget, stat row) over boxed split layouts.
+- Never a "black half": an edge split whose text side is empty background at
+  1440–1920 reads as unfinished. Use full-bleed + overlay gradient instead.
+- Hero visual and headline need separate zones (headline must not sit on the
+  subject). If the subject is on the left, put the copy on the right.
+- HUD chips/cards must never cover the logo or the main subject. Place them per
+  image on open sky, water, ground or wall — define positions per photo, not globally.
+- Light mode over photos: add a soft blurred scrim behind text blocks.
+- One photo per page section: never reuse the same photo twice on a page; keep an
+  asset map (section → photo) and use every generated asset somewhere.
+- Mobile: the photo gets its own block ABOVE the copy; floating cards move UNDER
+  the photo with a small overlap, never covering the subject.
+
 AVOID: oversized weight everywhere, abstract 3D blobs, multi-CTA clutter,
-body text under 16px, more than 6 type sizes, heavy hero animation.
+body text under 16px, more than 6 type sizes, heavy hero animation,
+copied reference layouts, black empty half-screens, widgets on top of the logo.
 ```
 
 ---
@@ -260,7 +287,7 @@ Apply these to every screen regardless of style.
 - Body: 400. Headings: 500–600.
 - Heavy weight (700+) allowed ONLY on a single hero/display element.
 - NEVER 800–900 below the hero. If two things look equally important, increase the size gap — do not bold one.
-- Exception: Neo-Brutalism may break this intentionally. No other style may.
+- Exception: Neo-Brutalism may break this intentionally. User/brand override: if the user asks for bold headings, headings may use 700 (body stays 400).
 
 **Golden Ratio (1:1.618)**
 - Use for layout proportions, sidebar widths, content column widths.
@@ -382,7 +409,10 @@ Emit all four breakpoints. Each MUST define: grid column shift, nav pattern chan
 @media (max-width: 480px)  { /* full single column, 44px targets, stacked CTAs */ }
 ```
 
-Also handle wide (≥1920px): max-width container 1280–1440px centered, ≥240px side margins, 12→16 column grid, do NOT scale type up (keep 65–75 chars per line).
+Also handle wide (≥1920px) — split by screen type:
+- **Dashboards / product UI:** max-width container 1280–1440px centered, 12→16 column grid, do NOT scale type up (keep 65–75 chars per line).
+- **Marketing / landing / multi-page sites (v1.2):** photo scenes and CTA bands run edge to edge; the content container grows to ~1680px at ≥1680px; display and section headings scale one step up (e.g. 88→104px hero, 48→60px H2); body ≤20px and line length still 65–75 chars. Render-check at 1920 — "1440 looks fine" is not proof.
+- **Mobile dashboards:** keep the page title before charts; crop maps to the active region instead of shrinking them, hide labels that don't fit; card-per-row for tables where columns are low priority.
 
 ### Figma target — mandatory 3-frame rule + auto-layout discipline
 Build three independently reflowed frames: **Mobile 390 / Tablet 768 / Desktop 1440**. Reflow is verified, never assumed.
@@ -551,7 +581,8 @@ Mobile has no mouse. No hover. Every interaction is gesture, touch, or motion. D
 Run this checklist internally before every output. Never show it to the user. Fix issues before delivering. Validation is a BUILD step, not a review step — design with the checklist running.
 
 **State rendering — MANDATORY (render, don't describe). Per output target:**
-- **HTML:** render Default / Loading / Empty / Error in one file with a visible toggle to switch between them.
+- **HTML — review build (components, dashboards, concepts):** render Default / Loading / Empty / Error in one file with a visible toggle to switch between them.
+- **HTML — production / public pages (marketing sites, shipped flows, customer portals):** do NOT ship the state switcher. Each state must be reachable from real input instead (loading while fetching, empty for an unknown ID, error from a documented demo trigger such as a reserved ID). Tell the user how to trigger each state.
 - **Figma:** add a "States" frame showing all four, built as component variants (a `State` property: Default/Loading/Empty/Error) — not static copies.
 - **Claude Design:** generate all four states as separate artboards/screens.
 - **Spec:** describe all four with exact copy + color tokens + behavior.
@@ -602,10 +633,34 @@ Rule 3 — Dark backgrounds only (navy, charcoal, black, dark green, deep purple
 - [ ] Type uses ≤6 sizes and weight discipline (no 800–900 below hero, except Neo-Brutalism)
 - [ ] **Gradient, skeleton, and shimmer stops are colors too — tokenize them.** No raw hex for an intermediate gradient stop or skeleton mid-tone; intermediate values drift across screens. Give pinned-cell, gradient, and skeleton colors their own tokens.
 
+**State & data hygiene (v1.1/v1.2)**
+- [ ] Non-active states hidden with `[hidden]{display:none!important}` (or equivalent) — an Error block must never show in Default
+- [ ] Skeleton colors contrast with THEIR OWN surface (not the page) — white-on-white skeletons read as blank
+- [ ] Data logic verified in JS: loops, counts and prefills produce the stated numbers (e.g. "10 rows" really renders 10)
+- [ ] Every derived number (tooltip savings, totals, percentages) recomputed and checked against its inputs
+- [ ] Non-linear scale labels (e.g. credit 300–850) sit at their TRUE positions, never `space-between`
+- [ ] Key-value rows (tooltips, spec panels) keep a min gap between label and value — never run together
+- [ ] Scaled charts / heatmaps / maps: axis and row labels stay aligned to their data after scaling; map labels that don't fit are hidden, never clipped
+
+**Build hygiene — HTML (v1.1/v1.2)**
+- [ ] Responsive grids use `minmax(0,1fr)` so nowrap children (tabs, chips) can't widen the page
+- [ ] Dense card rows use auto-fit with min widths; cards in one row stretch to EQUAL height
+- [ ] Multi-column boards fit at 1440 before falling back to horizontal scroll; fixed-width visuals fit their cell
+- [ ] Every closed drawer / sheet / mega menu / off-canvas panel: translated fully off-screen AND `visibility:hidden` (not reachable by Tab)
+- [ ] Grid placeholders share the class that hides them on mobile
+- [ ] Scroll containers (tables) are `position:relative` so absolutely-positioned screen-reader labels inside can't escape and widen the page
+- [ ] Inputs inside a flex row that becomes a column on mobile get `flex:none` (flex:1 collapses their height)
+- [ ] Component class names are namespaced (`.mega-sm`, not `.sm`) — generic names collide across components
+- [ ] Builders guard optional fields (no `undefined` / `NaN` / `null` printed) and every page's content data is validated before render (a missing field must not crash a page)
+- [ ] Intro animations run once; re-renders and resizes must not restart them
+- [ ] Widgets look up their own DOM by explicit reference, not by "inside my card" — layouts move
+- [ ] Text on orange / amber / yellow buttons and tags is dark (#1A1A1A-ish) — white on #FF6A2B is ~2.9:1 and fails
+
 **Responsiveness (rendered, per target)**
 - [ ] HTML: all 4 @media breakpoints emitted with real reflow rules
 - [ ] Figma: 3 frames (390 / 768 / 1440) built with auto-layout discipline
 - [ ] Claude Design: mobile + desktop renders verified
+- [ ] HTML deliveries: run `references/qa-gate.md` (render matrix, retina, text scan, interaction script) before delivery
 
 If any item fails — fix silently. Deliver only when all checks pass.
 
