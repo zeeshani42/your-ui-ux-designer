@@ -161,10 +161,17 @@ Found a case where it gets something wrong, or have an idea? Open an [issue](../
 
 ---
 
+## Live Production Builds Powered by This Skill
+
+- **[FreightLine](https://freightline-concept.vercel.app)** — 29-page enterprise freight brand & customer logistics portal with shipment visibility and quoting.
+- **[DocSlot](https://docslot-vert.vercel.app)** — Full-stack healthcare appointment & clinic scheduling SaaS built with React, Next.js, TypeScript, and Supabase.
+
+---
+
 ## License
 
 MIT — free to use, modify, and share. Please keep the attribution.
 
-Built by **Zeeshan ur Rehman**, Principal UX Designer.
+Built by **Zeeshan-ur-Rehman**, Principal UX Designer & AI Design Engineer.
 
 [LinkedIn](https://linkedin.com/in/zeeshanirehman) · [YouTube](https://youtube.com/@zeeshanirehman)
